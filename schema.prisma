@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum SubmissionStatus {
+  PENDING
+  APPROVED
+  REJECTED
+  ARCHIVED
+}
+
+model GmailSubmission {
+  id               String           @id @default(cuid())
+  email            String
+  normalizedEmail  String
+  fullName         String?
+  source           String?
+  adminNotes       String?
+  status           SubmissionStatus @default(PENDING)
+  createdAt        DateTime         @default(now())
+  updatedAt        DateTime         @updatedAt
+  reviewedAt       DateTime?
+
+  @@unique(fields: [email], name: "emailUnique")
+  @@unique(fields: [normalizedEmail], name: "normalizedEmailUnique")
+  @@index([status])
+  @@index([normalizedEmail])
+}
